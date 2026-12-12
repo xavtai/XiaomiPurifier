@@ -43,7 +43,7 @@ MIOT_PROPS = [
 
 MODE_NAMES = {0: "Auto", 1: "Silent", 2: "Favorite", 3: "Fan"}
 MODE_VALUES = {"auto": 0, "silent": 1, "favorite": 2, "fan": 3}
-POLL_INTERVAL = 10  # seconds
+POLL_INTERVAL = 5  # seconds
 
 # Screen brightness siid/piid varies by model
 SCREEN_PROP = {
@@ -51,6 +51,7 @@ SCREEN_PROP = {
     "zhimi.airp.mb5":        {"siid": 13, "piid": 2},
     "zhimi.airp.rmb1":       {"siid": 13, "piid": 2},
     "xiaomi.airp.cpa4":      {"siid": 13, "piid": 2},
+    "xiaomi.airp.cpa4m":     {"siid": 13, "piid": 2},
     "xiaomi.airp.va2b":      {"siid": 13, "piid": 1},
 }
 
@@ -60,6 +61,7 @@ FAN_SPEED_CONFIG = {
     "xiaomi.airp.va2b":      {"siid": 2, "piid": 5,  "min": 0,   "max": 2},
     "zhimi.airp.rmb1":       {"siid": 9, "piid": 11, "min": 1,   "max": 14},
     "xiaomi.airp.cpa4":      {"siid": 9, "piid": 11, "min": 1,   "max": 14},
+    "xiaomi.airp.cpa4m":     {"siid": 9, "piid": 11, "min": 1,   "max": 14},
     "zhimi.airpurifier.mb4": {"siid": 9, "piid": 3,  "min": 300, "max": 2200},
 }
 
@@ -68,6 +70,7 @@ LEVEL_PRESETS = {
     "xiaomi.airp.va2b":      {"low": 0,   "mid": 1,    "high": 2},
     "zhimi.airp.rmb1":       {"low": 3,   "mid": 7,    "high": 14},
     "xiaomi.airp.cpa4":      {"low": 3,   "mid": 7,    "high": 14},
+    "xiaomi.airp.cpa4m":     {"low": 3,   "mid": 7,    "high": 14},
     "zhimi.airpurifier.mb4": {"low": 600, "mid": 1200, "high": 2000},
 }
 
@@ -75,6 +78,7 @@ LEVEL_PRESETS = {
 FILTER_RESET_GUIDE = {
     "zhimi.airpurifier.mb4": "3C: Hold RIGHT button 7 sec in standby (3 beeps + green light)",
     "xiaomi.airp.cpa4":      "4 Compact: Hold POWER button 6 sec in standby (sound + green light)",
+    "xiaomi.airp.cpa4m":     "4 Compact: Hold POWER button 6 sec in standby (sound + green light)",
     "xiaomi.airp.va2b":      "4 Pro: Insert paperclip in reset pin-hole (near power cord) 5 sec (light turns blue/green)",
     "zhimi.airp.mb5":        "4: Hold POWER + DISPLAY buttons together 7 sec (2 beeps + green blink)",
     "zhimi.airp.rmb1":       "4 Lite: Hold RESET button on back panel 6 sec (short sound)",
@@ -221,7 +225,7 @@ def _poll_device(dev_cfg: dict) -> dict:
                 # Same property as fan_level in main batch — no extra network call
                 result["fan_speed"] = vals.get("fan_level")
             else:
-                # Different property (rmb1, cpa4, mb4) — poll separately
+                # Different property (rmb1, cpa4, cpa4m, mb4) — poll separately
                 try:
                     fp = dev.send("get_properties", [{"did": "fan_speed", "siid": fan_cfg["siid"], "piid": fan_cfg["piid"]}])
                     if fp and fp[0].get("code", -1) == 0:
